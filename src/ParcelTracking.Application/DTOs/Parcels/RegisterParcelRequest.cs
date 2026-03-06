@@ -1,0 +1,16 @@
+using ParcelTracking.Domain.Enums;
+
+namespace ParcelTracking.Application.DTOs.Parcels;
+
+public record RegisterParcelRequest
+{
+    public int ShipperAddressId { get; set; }
+    public int RecipientAddressId { get; set; }
+    public ServiceType ServiceType { get; set; }
+    public string Description { get; set; } = string.Empty;
+    public WeightDto Weight { get; set; } = null!;
+    public DimensionsDto Dimensions { get; set; } = null!;
+    public DeclaredValueDto DeclaredValue { get; set; } = null!;
+    public bool IsTimeSensitive { get; set; }
+    public List<ContentItemDto> ContentItems { get; set; } = [];
+}

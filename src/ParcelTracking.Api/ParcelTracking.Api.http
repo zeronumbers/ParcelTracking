@@ -1,0 +1,411 @@
+@addressId = 1
+@parcelId = 1
+@trackingNumber = PKT000000000001
+
+# ==============================================================
+# ADDRESSES
+# ==============================================================
+
+### Get all addresses
+GET {{baseUrl}}/api/v1/addresses
+X-Api-Key: {{apiKey}}
+
+### Get all addresses - paginated
+GET {{baseUrl}}/api/v1/addresses?page=1&pageSize=5
+X-Api-Key: {{apiKey}}
+
+### Get second page
+GET {{baseUrl}}/api/v1/addresses?page=2&pageSize=5
+X-Api-Key: {{apiKey}}
+
+### Get address by ID
+GET {{baseUrl}}/api/v1/addresses/{{addressId}}
+X-Api-Key: {{apiKey}}
+
+### Get address by ID - not found
+GET {{baseUrl}}/api/v1/addresses/99999
+X-Api-Key: {{apiKey}}
+
+### Create address
+POST {{baseUrl}}/api/v1/addresses
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "street1": "123 Test Street",
+  "street2": null,
+  "city": "Testville",
+  "state": "CA",
+  "postalCode": "90210",
+  "countryCode": "US",
+  "isResidential": true,
+  "contactName": "John Doe",
+  "companyName": null,
+  "phone": "555-123-4567",
+  "email": "john@example.com"
+}
+
+### Create address - unauthorized (no API key)
+POST {{baseUrl}}/api/v1/addresses
+Content-Type: application/json
+
+{
+  "street1": "123 Test Street",
+  "city": "Testville",
+  "state": "CA",
+  "postalCode": "90210",
+  "countryCode": "US",
+  "isResidential": true,
+  "contactName": "John Doe",
+  "phone": "555-123-4567",
+  "email": "john@example.com"
+}
+
+### Update address
+PUT {{baseUrl}}/api/v1/addresses/{{addressId}}
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "street1": "999 Updated Ave",
+  "street2": null,
+  "city": "UpdatedCity",
+  "state": "TX",
+  "postalCode": "75001",
+  "countryCode": "US",
+  "isResidential": false,
+  "contactName": "Jane Updated",
+  "companyName": "Acme Corp",
+  "phone": "555-999-0000",
+  "email": "jane@acme.com"
+}
+
+### Update address - not found
+PUT {{baseUrl}}/api/v1/addresses/99999
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "street1": "999 Ghost Street",
+  "city": "Nowhere",
+  "state": "CA",
+  "postalCode": "00000",
+  "countryCode": "US",
+  "isResidential": true,
+  "contactName": "Ghost",
+  "phone": "000-000-0000",
+  "email": "ghost@nowhere.com"
+}
+
+### Delete address
+DELETE {{baseUrl}}/api/v1/addresses/{{addressId}}
+X-Api-Key: {{apiKey}}
+
+### Delete address - not found
+DELETE {{baseUrl}}/api/v1/addresses/99999
+X-Api-Key: {{apiKey}}
+
+
+# ==============================================================
+# PARCELS
+# ==============================================================
+
+### Search parcels (no filters)
+GET {{baseUrl}}/api/v1/parcels
+X-Api-Key: {{apiKey}}
+
+### Search parcels - with page size
+GET {{baseUrl}}/api/v1/parcels?pageSize=5
+X-Api-Key: {{apiKey}}
+
+### Search parcels - filter by status
+GET {{baseUrl}}/api/v1/parcels?status=Delivered
+X-Api-Key: {{apiKey}}
+
+### Search parcels - filter by service type
+GET {{baseUrl}}/api/v1/parcels?serviceType=Express
+X-Api-Key: {{apiKey}}
+
+### Search parcels - with keyword
+GET {{baseUrl}}/api/v1/parcels?keyword=a
+X-Api-Key: {{apiKey}}
+
+### Search parcels - sort descending
+GET {{baseUrl}}/api/v1/parcels?pageSize=10&sortDescending=true
+X-Api-Key: {{apiKey}}
+
+### Search parcels - next page with cursor
+GET {{baseUrl}}/api/v1/parcels?pageSize=5&cursor=CURSOR_FROM_PREVIOUS_RESPONSE
+X-Api-Key: {{apiKey}}
+
+### Get parcel by ID
+GET {{baseUrl}}/api/v1/parcels/{{parcelId}}
+X-Api-Key: {{apiKey}}
+
+### Get parcel by ID - not found
+GET {{baseUrl}}/api/v1/parcels/99999
+X-Api-Key: {{apiKey}}
+
+### Register a parcel
+POST {{baseUrl}}/api/v1/parcels
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "shipperAddressId": 1,
+  "recipientAddressId": 2,
+  "serviceType": "Express",
+  "description": "Test parcel",
+  "weight": {
+    "value": 1.5,
+    "unit": "Kg"
+  },
+  "dimensions": {
+    "length": 20,
+    "width": 15,
+    "height": 10,
+    "unit": "Cm"
+  },
+  "declaredValue": {
+    "amount": 50.00,
+    "currency": "USD"
+  },
+  "contentItems": [
+    {
+      "hsCode": "6109.10",
+      "description": "T-shirt",
+      "quantity": 1,
+      "unitValue": 10.00,
+      "currency": "USD",
+      "weight": 0.2,
+      "weightUnit": "Kg",
+      "countryOfOrigin": "US"
+    }
+  ]
+}
+
+### Register a parcel - missing shipper address (404)
+POST {{baseUrl}}/api/v1/parcels
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "shipperAddressId": 99999,
+  "recipientAddressId": 99998,
+  "serviceType": "Express",
+  "description": "Test parcel",
+  "weight": { "value": 1.5, "unit": "Kg" },
+  "dimensions": { "length": 20, "width": 15, "height": 10, "unit": "Cm" },
+  "declaredValue": { "amount": 50.00, "currency": "USD" },
+  "contentItems": [
+    {
+      "hsCode": "6109.10",
+      "description": "T-shirt",
+      "quantity": 1,
+      "unitValue": 10.00,
+      "currency": "USD",
+      "weight": 0.2,
+      "weightUnit": "Kg",
+      "countryOfOrigin": "US"
+    }
+  ]
+}
+
+### Register a parcel - no content items (400)
+POST {{baseUrl}}/api/v1/parcels
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "shipperAddressId": 1,
+  "recipientAddressId": 2,
+  "serviceType": "Express",
+  "description": "Test parcel",
+  "weight": { "value": 1.5, "unit": "Kg" },
+  "dimensions": { "length": 20, "width": 15, "height": 10, "unit": "Cm" },
+  "declaredValue": { "amount": 50.00, "currency": "USD" },
+  "contentItems": []
+}
+
+### Register a parcel - invalid HS code (400)
+POST {{baseUrl}}/api/v1/parcels
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "shipperAddressId": 1,
+  "recipientAddressId": 2,
+  "serviceType": "Express",
+  "description": "Test parcel",
+  "weight": { "value": 1.5, "unit": "Kg" },
+  "dimensions": { "length": 20, "width": 15, "height": 10, "unit": "Cm" },
+  "declaredValue": { "amount": 50.00, "currency": "USD" },
+  "contentItems": [
+    {
+      "hsCode": "INVALID",
+      "description": "T-shirt",
+      "quantity": 1,
+      "unitValue": 10.00,
+      "currency": "USD",
+      "weight": 0.2,
+      "weightUnit": "Kg",
+      "countryOfOrigin": "US"
+    }
+  ]
+}
+
+### Report exception on parcel
+POST {{baseUrl}}/api/v1/parcels/{{parcelId}}/exception
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "reason": "AddressNotFound"
+}
+
+### Report exception - not found
+POST {{baseUrl}}/api/v1/parcels/99999/exception
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "reason": "AddressNotFound"
+}
+
+### Retry delivery
+POST {{baseUrl}}/api/v1/parcels/{{parcelId}}/retry
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "newEstimatedDeliveryDate": "2026-03-10T12:00:00Z"
+}
+
+### Retry delivery - not found
+POST {{baseUrl}}/api/v1/parcels/99999/retry
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "newEstimatedDeliveryDate": "2026-03-10T12:00:00Z"
+}
+
+
+# ==============================================================
+# TRACKING EVENTS
+# ==============================================================
+
+### Get tracking event history for a parcel
+GET {{baseUrl}}/api/v1/parcels/{{parcelId}}/events
+X-Api-Key: {{apiKey}}
+
+### Get tracking events - filter by from date
+GET {{baseUrl}}/api/v1/parcels/{{parcelId}}/events?from=2026-01-01T00%3A00%3A00Z
+X-Api-Key: {{apiKey}}
+
+### Get tracking events - filter by to date
+GET {{baseUrl}}/api/v1/parcels/{{parcelId}}/events?to=2026-12-31T23%3A59%3A59Z
+X-Api-Key: {{apiKey}}
+
+### Get tracking events - not found
+GET {{baseUrl}}/api/v1/parcels/99999/events
+X-Api-Key: {{apiKey}}
+
+### Add tracking event
+POST {{baseUrl}}/api/v1/parcels/{{parcelId}}/events
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "eventType": "InTransit",
+  "timestamp": "2026-03-03T10:00:00Z",
+  "description": "Package in transit",
+  "locationCity": "Chicago",
+  "locationState": "IL",
+  "locationCountry": "US"
+}
+
+### Add tracking event - delivered
+POST {{baseUrl}}/api/v1/parcels/{{parcelId}}/events
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "eventType": "Delivered",
+  "timestamp": "2026-03-03T15:00:00Z",
+  "description": "Package delivered",
+  "locationCity": "Seattle",
+  "locationState": "WA",
+  "locationCountry": "US"
+}
+
+### Add tracking event - out of order timestamp (400)
+POST {{baseUrl}}/api/v1/parcels/{{parcelId}}/events
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "eventType": "InTransit",
+  "timestamp": "2020-01-01T00:00:00Z",
+  "description": "This timestamp is before existing events",
+  "locationCity": "Chicago",
+  "locationState": "IL",
+  "locationCountry": "US"
+}
+
+### Add tracking event - parcel not found (404)
+POST {{baseUrl}}/api/v1/parcels/99999/events
+Content-Type: application/json
+X-Api-Key: {{apiKey}}
+
+{
+  "eventType": "InTransit",
+  "timestamp": "2026-03-03T10:00:00Z",
+  "description": "Package in transit",
+  "locationCity": "Chicago",
+  "locationState": "IL",
+  "locationCountry": "US"
+}
+
+
+# ==============================================================
+# DELIVERY ESTIMATE
+# ==============================================================
+
+### Get delivery estimate
+GET {{baseUrl}}/api/v1/parcels/{{parcelId}}/delivery-estimate
+X-Api-Key: {{apiKey}}
+
+### Get delivery estimate - not found
+GET {{baseUrl}}/api/v1/parcels/99999/delivery-estimate
+X-Api-Key: {{apiKey}}
+
+### Recalculate delivery estimate
+PUT {{baseUrl}}/api/v1/parcels/{{parcelId}}/delivery-estimate/recalculate
+X-Api-Key: {{apiKey}}
+
+### Recalculate delivery estimate - not found
+PUT {{baseUrl}}/api/v1/parcels/99999/delivery-estimate/recalculate
+X-Api-Key: {{apiKey}}
+
+
+# ==============================================================
+# PUBLIC TRACKING
+# ==============================================================
+
+### Track by tracking number (public - no API key required)
+GET {{baseUrl}}/api/v1/tracking/{{trackingNumber}}
+
+### Track by tracking number - not found
+GET {{baseUrl}}/api/v1/tracking/PKT-DOESNOTEXIST
+
+
+# ==============================================================
+# HEALTH
+# ==============================================================
+
+### Liveness check
+GET {{baseUrl}}/health/live
+
+### Readiness check
+GET {{baseUrl}}/health/ready

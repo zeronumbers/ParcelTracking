@@ -1,0 +1,15 @@
+using Microsoft.EntityFrameworkCore;
+using ParcelTracking.Domain.Entities;
+
+namespace ParcelTracking.Application.Common;
+
+public interface IParcelTrackingDbContext : IDisposable
+{
+    DbSet<Parcel> Parcels { get; }
+    DbSet<Address> Addresses { get; }
+    DbSet<TrackingEvent> TrackingEvents { get; }
+    DbSet<ParcelContentItem> ParcelContentItems { get; }
+    DbSet<DeliveryConfirmation> DeliveryConfirmations { get; }
+    DbSet<ParcelWatcher> ParcelWatchers { get; }
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}
