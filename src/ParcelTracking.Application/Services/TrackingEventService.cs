@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using ParcelTracking.Application.Common;
 using ParcelTracking.Application.DTOs.TrackingEvents;
+using ParcelTracking.Application.Services.Helpers;
 using ParcelTracking.Domain.Common;
 using ParcelTracking.Domain.Entities;
 using ParcelTracking.Domain.Enums;
@@ -34,6 +35,32 @@ public class TrackingEventService(
                 $"Event timestamp {request.Timestamp:O} is earlier than the most recent event at {latestEvent.Timestamp:O}. Events must be in chronological order.");
         }
 
+        // We must check if parcel status can be transitioned to the new status
+        // For that we first find new status
+        var newParcelStatus = request.EventType switch
+        {
+            EventType.PickedUp => ParcelStatus.PickedUp,
+            EventType.DepartedFacility => ParcelStatus.InTransit,
+            EventType.ArrivedAtFacility => ParcelStatus.InTransit,
+            EventType.InTransit => ParcelStatus.InTransit,
+            EventType.OutForDelivery => ParcelStatus.OutForDelivery,
+            EventType.DeliveryAttempted => ParcelStatus.OutForDelivery,
+            EventType.Delivered => ParcelStatus.Delivered,
+            EventType.Exception => ParcelStatus.Exception,
+            EventType.Returned => ParcelStatus.Returned,
+            _ => parcel.Status
+        };
+        // Check if we can transition
+        if (!ParcelStatusRules.CanTransition(parcel.Status, newParcelStatus))
+        {
+            return new ServiceError(
+                ErrorType.Validation,
+                "wrong_parcel_status",
+                $"Cannot change parcel status. Parcel status is '{parcel.Status}'. " +
+                $"Parcel must be in status: {string.Join(", ", ParcelStatusRules.GetAllowedTransitions(parcel.Status))}"
+            );
+        }
+
         var trackingEvent = new TrackingEvent
         {
             ParcelId = parcelId,
@@ -48,19 +75,7 @@ public class TrackingEventService(
 
         _ = context.TrackingEvents.Add(trackingEvent);
 
-        parcel.Status = request.EventType switch
-        {
-            EventType.PickedUp => ParcelStatus.PickedUp,
-            EventType.DepartedFacility => ParcelStatus.InTransit,
-            EventType.ArrivedAtFacility => ParcelStatus.InTransit,
-            EventType.InTransit => ParcelStatus.InTransit,
-            EventType.OutForDelivery => ParcelStatus.OutForDelivery,
-            EventType.DeliveryAttempted => ParcelStatus.OutForDelivery,
-            EventType.Delivered => ParcelStatus.Delivered,
-            EventType.Exception => ParcelStatus.Exception,
-            EventType.Returned => ParcelStatus.Returned,
-            _ => parcel.Status
-        };
+        parcel.Status = newParcelStatus;
 
         try
         {
