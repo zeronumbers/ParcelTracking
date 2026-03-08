@@ -14,7 +14,7 @@ public interface IParcelService
     Task<Result<ParcelDto>> RegisterAsync(RegisterParcelRequest request);
 
 
-    Task<Result<ParcelDto>> UpdateStatusAsync(int id, JsonPatchDocument<Parcel> patchDoc);
+    Task<Result<ParcelDto>> PatchParcelAsync(int id, JsonPatchDocument<Parcel> patchDoc);
     Task<Result<ParcelDto>> UpdateAddressAsync(int id, UpdateParcelRecipientAddressRequest newAddress);
 
     Task<CursorPagedResult<ParcelDto>> SearchParcelsAsync(ParcelSearchParams searchParams);

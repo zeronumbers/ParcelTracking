@@ -212,7 +212,11 @@ public partial class ParcelService(
 
     public async Task<Result<ParcelDto>> UpdateAddressAsync(int id, UpdateParcelRecipientAddressRequest newAddress)
     {
-        var parcel = await db.Parcels.FindAsync(id);
+        var parcel = await db.Parcels
+             .Include(p => p.ShipperAddress)
+             .Include(p => p.RecipientAddress)
+             .Include(p => p.ContentItems)
+             .FirstOrDefaultAsync(p => p.Id == id);
 
         if (parcel is null)
         {
@@ -254,10 +258,14 @@ public partial class ParcelService(
         return MapToParcelDto(parcel);
     }
 
-    public async Task<Result<ParcelDto>> UpdateStatusAsync(
+    public async Task<Result<ParcelDto>> PatchParcelAsync(
         int id, JsonPatchDocument<Parcel> patchDoc)
     {
-        var parcel = await db.Parcels.FindAsync(id);
+        var parcel = await db.Parcels
+            .Include(p => p.ShipperAddress)
+            .Include(p => p.RecipientAddress)
+            .Include(p => p.ContentItems)
+            .FirstOrDefaultAsync(p => p.Id == id);
 
         if (parcel is null)
         {
@@ -277,8 +285,11 @@ public partial class ParcelService(
             );
         }
 
+        var snapshot = new { parcel.Id, parcel.TrackingNumber };
         var originalStatus = parcel.Status;
         patchDoc.ApplyTo(parcel);
+        parcel.Id = snapshot.Id;
+        parcel.TrackingNumber = snapshot.TrackingNumber;
 
         if (parcel.Status != originalStatus)
         {
@@ -311,7 +322,6 @@ public partial class ParcelService(
                 LocationState = "",
                 LocationCountry = "",
                 DelayReason = "",
-
             };
             _ = db.TrackingEvents.Add(trackingEvent);
         }

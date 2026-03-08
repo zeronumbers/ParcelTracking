@@ -1,9 +1,11 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using ParcelTracking.Application.DTOs.Common;
 using ParcelTracking.Application.DTOs.Parcels;
 using ParcelTracking.Application.Services;
+using ParcelTracking.Domain.Entities;
 using ParcelTracking.Domain.Enums;
 
 namespace ParcelTracking.Api.Controllers;
@@ -41,11 +43,30 @@ public class ParcelsController(
         );
     }
 
+    [HttpPut("{id:int}/address")]
+    public async Task<ActionResult<ParcelDto>> UpdateAddress(
+        int id, [FromBody] UpdateParcelRecipientAddressRequest request)
+    {
+        var result = await parcelService.UpdateAddressAsync(id, request);
+        return FromResult(result);
+    }
+
+    [HttpPatch("{id:int}")]
+    [ProducesResponseType(typeof(ParcelDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<ActionResult<ParcelDto>> Patch(
+        int id, [FromBody] JsonPatchDocument<Parcel> patchDoc)
+    {
+        var result = await parcelService.PatchParcelAsync(id, patchDoc);
+        return FromResult(result);
+    }
+
     [HttpPost]
     [ProducesResponseType(typeof(ParcelDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ParcelDto>> Register(RegisterParcelRequest request)
+    public async Task<ActionResult<ParcelDto>> Register([FromBody] RegisterParcelRequest request)
     {
         var result = await parcelService.RegisterAsync(request);
         return result.Match<ActionResult<ParcelDto>>(
@@ -75,8 +96,7 @@ public class ParcelsController(
         return FromResult(result);
     }
 
-
-    [HttpPost("api/parcels/{trackingNumber}/delivery-confirmation")]
+    [HttpPost("{trackingNumber}/delivery-confirmation")]
     public async Task<ActionResult<DeliveryConfirmationDto>> CreateDeliveryConfirmation(
         string trackingNumber,
         [FromBody] CreateDeliveryConfirmationRequest request)

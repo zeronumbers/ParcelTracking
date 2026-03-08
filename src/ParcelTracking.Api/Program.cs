@@ -172,10 +172,15 @@ builder.Services.AddOpenApi(options =>
 
 // Controllers
 builder.Services.AddControllers()
-    .AddJsonOptions(options =>
+   .AddNewtonsoftJson(options =>        // <-- add this
     {
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        options.SerializerSettings.Converters.Add(
+            new Newtonsoft.Json.Converters.StringEnumConverter());
     });
+// .AddJsonOptions(options =>
+// {
+//     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+// });
 
 var app = builder.Build();
 
@@ -210,8 +215,14 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("ready")
 }).DisableRateLimiting();
-app.MapControllers().RequireRateLimiting("PerClient");
-
+if (app.Environment.IsEnvironment("Testing"))
+{
+    _ = app.MapControllers();
+}
+else
+{
+    _ = app.MapControllers().RequireRateLimiting("PerClient");
+}
 app.UseStatusCodePages();
 
 app.Run();
